@@ -32,8 +32,8 @@ export function StoreHeader({
         </div>
       ) : null}
 
-      <div className="border-b border-[var(--store-border)] px-5 py-4 sm:px-6">
-        <div className="flex items-center justify-between gap-4">
+      <div className="border-b border-[var(--store-border)] px-4 py-4 sm:px-6">
+        <div className="flex items-center justify-between gap-3">
           <a
             href="#storefront-home"
             className="flex min-w-0 items-center gap-3"
@@ -71,16 +71,19 @@ export function StoreHeader({
               <a
                 key={item.id}
                 href={item.href || "#"}
-                className="transition-colors hover:text-[var(--store-text)]"
+                className="transition-colors hover:text-[var(--store-primary)]"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <span
-              className="hidden rounded-full border border-[var(--store-border)] px-3 py-1.5 text-xs font-medium text-[var(--store-muted)] sm:inline-flex"
+              className={cn(
+                "rounded-full border border-[var(--store-border)] px-3 py-1.5 text-xs font-medium text-[var(--store-muted)]",
+                isMobile ? "hidden" : "hidden sm:inline-flex"
+              )}
               aria-hidden="true"
             >
               Search
@@ -99,15 +102,17 @@ export function StoreHeader({
           <nav
             aria-label="Mobile navigation"
             className={cn(
-              "mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-[var(--store-muted)]",
-              isMobile ? "flex" : "md:hidden"
+              "mt-4 flex gap-x-4 gap-y-2 text-sm text-[var(--store-muted)]",
+              isMobile
+                ? "flex [scrollbar-width:none] overflow-x-auto pb-1 whitespace-nowrap [&::-webkit-scrollbar]:hidden"
+                : "flex flex-wrap md:hidden"
             )}
           >
             {visibleNav.map((item) => (
               <a
                 key={item.id}
                 href={item.href || "#"}
-                className="transition-colors hover:text-[var(--store-text)]"
+                className="shrink-0 transition-colors hover:text-[var(--store-primary)]"
               >
                 {item.label}
               </a>

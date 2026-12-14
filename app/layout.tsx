@@ -1,5 +1,11 @@
 ﻿import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import {
+  DM_Sans,
+  Geist,
+  Geist_Mono,
+  Inter,
+  Playfair_Display,
+} from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -10,6 +16,21 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+})
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+})
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+})
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
 })
 
 export const metadata: Metadata = {
@@ -34,7 +55,10 @@ export default function RootLayout({
         "antialiased",
         fontMono.variable,
         "font-sans",
-        geist.variable
+        geist.variable,
+        inter.variable,
+        dmSans.variable,
+        playfair.variable
       )}
     >
       <body>

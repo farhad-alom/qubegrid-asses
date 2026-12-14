@@ -194,20 +194,44 @@ function PreviewPanel({
       </div>
 
       <div className="bg-[linear-gradient(180deg,color-mix(in_oklab,var(--muted)_35%,white)_0%,color-mix(in_oklab,var(--muted)_55%,white)_100%)] p-4 sm:p-6 dark:bg-[linear-gradient(180deg,#171717_0%,#111111_100%)]">
-        <div className="mb-4 flex items-center justify-between gap-3 px-1">
-          <div className="flex items-center gap-2" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
-            <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
-            <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
+        <div className="mx-auto max-w-[1280px]">
+          <div className="mb-4 flex items-center justify-between gap-3 px-1">
+            <div className="flex items-center gap-2" aria-hidden="true">
+              <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
+              <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
+              <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
+            </div>
+            <div className="hidden rounded-md bg-white/80 px-3 py-1 text-[11px] text-muted-foreground ring-1 ring-border/60 sm:block">
+              {mode === "mobile" ? "mobile preview" : "lumaforge.store"}
+            </div>
+            <div className="w-12" aria-hidden="true" />
           </div>
-          <div className="hidden rounded-md bg-white/80 px-3 py-1 text-[11px] text-muted-foreground ring-1 ring-border/60 sm:block">
-            lumaforge.store
-          </div>
-          <div className="w-12" aria-hidden="true" />
-        </div>
 
-        <div className="overflow-x-auto pb-2">
-          <StorefrontPreview mode={mode} theme={theme} products={products} />
+          <div
+            className={cn(
+              "overflow-x-auto pb-2 transition-all duration-300 ease-out",
+              mode === "mobile" ? "pt-1" : "pt-0"
+            )}
+          >
+            <div
+              className={cn(
+                "mx-auto transition-all duration-300 ease-out",
+                mode === "mobile" ? "w-[390px] max-w-full" : "w-full"
+              )}
+            >
+              <StorefrontPreview
+                mode={mode}
+                theme={theme}
+                products={products}
+              />
+            </div>
+          </div>
+
+          <p className="mt-3 text-center text-[11px] text-muted-foreground">
+            {mode === "mobile"
+              ? "Mobile frame (390px)"
+              : "Desktop frame (responsive width)"}
+          </p>
         </div>
       </div>
     </section>

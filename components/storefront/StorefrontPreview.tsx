@@ -17,13 +17,15 @@ export type StorefrontPreviewProps = {
 
 const fontFamilyMap: Record<string, string> = {
   Geist: "var(--font-sans), ui-sans-serif, system-ui, sans-serif",
-  Inter: "Inter, ui-sans-serif, system-ui, sans-serif",
-  "DM Sans": '"DM Sans", ui-sans-serif, system-ui, sans-serif',
-  "Playfair Display": '"Playfair Display", Georgia, serif',
+  Inter: "var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif",
+  "DM Sans":
+    "var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif",
+  "Playfair Display":
+    "var(--font-playfair), 'Playfair Display', Georgia, serif",
 }
 
 function resolveFontFamily(fontFamily: string): string {
-  return fontFamilyMap[fontFamily] ?? fontFamilyMap.Geist
+  return fontFamilyMap[fontFamily] ?? fontFamily
 }
 
 export function StorefrontPreview({
@@ -56,17 +58,27 @@ export function StorefrontPreview({
       id="storefront-home"
       style={style}
       className={cn(
-        "mx-auto flex w-full flex-col overflow-hidden rounded-[1.25rem] border border-[var(--store-border)] bg-[var(--store-surface)] shadow-sm transition-[max-width] duration-300",
-        isMobile ? "max-w-[390px]" : "max-w-full",
+        "mx-auto flex w-full min-w-0 flex-col overflow-hidden bg-[var(--store-surface)] text-[var(--store-text)] transition-[max-width,width] duration-300 ease-out",
+        isMobile
+          ? "max-w-[390px] rounded-[2rem] border border-[var(--store-border)] shadow-[0_20px_50px_-24px_rgba(0,0,0,0.28)]"
+          : "max-w-full rounded-[1.25rem] border border-[var(--store-border)] shadow-sm",
         className
       )}
     >
+      {isMobile ? (
+        <div
+          className="flex items-center justify-center border-b border-[var(--store-border)] bg-[var(--store-surface)] px-4 py-2"
+          aria-hidden="true"
+        >
+          <span className="h-1.5 w-20 rounded-full bg-neutral-200" />
+        </div>
+      ) : null}
       <StoreHeader
         storeName={theme.general.storeName}
         settings={theme.header}
         isMobile={isMobile}
       />
-      <main>
+      <main className="min-w-0">
         <HeroSection settings={theme.hero} isMobile={isMobile} />
         <FeaturedProducts
           settings={theme.featuredProducts}

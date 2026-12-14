@@ -49,24 +49,33 @@ export function HeroSection({ settings, isMobile = false }: HeroSectionProps) {
 
       <div
         className={cn(
-          "relative mx-auto flex max-w-6xl flex-col justify-center px-6 sm:px-10",
-          isMobile ? "min-h-[340px] py-14" : "min-h-[420px] py-16 sm:py-20"
+          "relative mx-auto flex max-w-6xl flex-col justify-center px-5 sm:px-10",
+          isMobile ? "min-h-[340px] py-12" : "min-h-[420px] py-16 sm:py-20"
         )}
       >
-        <p className="text-[11px] font-semibold tracking-[0.24em] text-white/75 uppercase">
+        <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.24em] text-white/80 uppercase">
+          <span
+            className="h-px w-6 bg-[var(--store-secondary)]"
+            aria-hidden="true"
+          />
           New collection
         </p>
         <h1
           className={cn(
             "mt-4 max-w-xl font-semibold tracking-tight text-balance text-white",
             isMobile
-              ? "text-3xl leading-tight"
+              ? "text-[2rem] leading-[1.1]"
               : "text-4xl leading-tight sm:text-5xl"
           )}
         >
           {settings.heading}
         </h1>
-        <p className="mt-4 max-w-lg text-sm leading-7 text-white/82 sm:text-base">
+        <p
+          className={cn(
+            "mt-4 max-w-lg leading-7 text-white/82",
+            isMobile ? "text-sm" : "text-sm sm:text-base"
+          )}
+        >
           {settings.subheading}
         </p>
 
@@ -74,7 +83,7 @@ export function HeroSection({ settings, isMobile = false }: HeroSectionProps) {
           {settings.buttonText.trim() ? (
             <a
               href={settings.buttonUrl || "#"}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-neutral-900 shadow-sm transition-transform duration-200 hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--store-primary)] px-6 py-3 text-sm font-semibold text-[var(--store-primary-contrast)] shadow-sm ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110"
             >
               {settings.buttonText}
               <ArrowRight className="h-4 w-4" />
