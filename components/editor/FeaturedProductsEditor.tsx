@@ -36,13 +36,17 @@ export function FeaturedProductsEditor({
       ? value.selectedProductIds.filter((id) => id !== productId)
       : [...value.selectedProductIds, productId]
 
+    const nextDisplayCount =
+      nextSelected.length === 0
+        ? 0
+        : value.displayCount === 0
+          ? nextSelected.length
+          : Math.min(value.displayCount, nextSelected.length)
+
     onChange({
       ...value,
       selectedProductIds: nextSelected,
-      displayCount:
-        nextSelected.length === 0
-          ? 0
-          : Math.min(value.displayCount, nextSelected.length),
+      displayCount: nextDisplayCount,
     })
   }
 
@@ -172,6 +176,11 @@ export function FeaturedProductsEditor({
               )
             })}
           </div>
+          {products.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No products available.
+            </p>
+          ) : null}
         </div>
       </div>
     </div>

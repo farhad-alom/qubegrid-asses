@@ -96,7 +96,7 @@ export function HeroEditor({ value, onChange }: HeroEditorProps) {
           <div className="space-y-2">
             <TextInput
               id="hero-bg"
-              type="url"
+              type="text"
               value={value.backgroundImage}
               onChange={(e) => setBackgroundImage(e.target.value)}
               placeholder="/Images/hero-banner.jpg"

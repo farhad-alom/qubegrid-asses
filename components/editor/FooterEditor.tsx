@@ -132,7 +132,7 @@ export function FooterEditor({ value, onChange }: FooterEditorProps) {
                   <Field label="URL" htmlFor={`social-url-${link.id}`}>
                     <TextInput
                       id={`social-url-${link.id}`}
-                      type="url"
+                      type="text"
                       value={link.url}
                       onChange={(e) =>
                         updateSocial(link.id, { url: e.target.value })

@@ -94,7 +94,7 @@ export function HeaderEditor({ value, onChange }: HeaderEditorProps) {
           <div className="space-y-2">
             <TextInput
               id="logo-url"
-              type="url"
+              type="text"
               value={value.logoUrl}
               onChange={(e) => setLogoUrl(e.target.value)}
               placeholder="https://example.com/logo.png"

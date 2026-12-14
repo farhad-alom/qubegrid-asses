@@ -1,8 +1,8 @@
 ﻿import { initialStoreTheme } from "@/data/mockData"
 import {
   DEFAULT_SECTION_ORDER,
-  type FooterSettings,
   type FeaturedProductsSettings,
+  type FooterSettings,
   type GeneralSettings,
   type HeaderSettings,
   type HeroSettings,
@@ -108,8 +108,13 @@ export function sanitizeTheme(input: unknown): StoreTheme | null {
     ? headerRaw.announcementBar
     : {}
 
+  const logoUrlRaw = asString(
+    headerRaw.logoUrl,
+    initialStoreTheme.header.logoUrl
+  )
   const header: HeaderSettings = {
-    logoUrl: asString(headerRaw.logoUrl, initialStoreTheme.header.logoUrl),
+    // blob: object URLs are session-only; don't persist them across reloads
+    logoUrl: logoUrlRaw.startsWith("blob:") ? "" : logoUrlRaw,
     navigation:
       navigation.length > 0 ? navigation : initialStoreTheme.header.navigation,
     announcementBar: {
@@ -124,13 +129,16 @@ export function sanitizeTheme(input: unknown): StoreTheme | null {
     },
   }
 
+  const bgRaw = asString(
+    heroRaw.backgroundImage,
+    initialStoreTheme.hero.backgroundImage
+  )
   const hero: HeroSettings = {
     heading: asString(heroRaw.heading, initialStoreTheme.hero.heading),
     subheading: asString(heroRaw.subheading, initialStoreTheme.hero.subheading),
-    backgroundImage: asString(
-      heroRaw.backgroundImage,
-      initialStoreTheme.hero.backgroundImage
-    ),
+    backgroundImage: bgRaw.startsWith("blob:")
+      ? initialStoreTheme.hero.backgroundImage
+      : bgRaw,
     buttonText: asString(heroRaw.buttonText, initialStoreTheme.hero.buttonText),
     buttonUrl: asString(heroRaw.buttonUrl, initialStoreTheme.hero.buttonUrl),
     enabled: asBoolean(heroRaw.enabled, initialStoreTheme.hero.enabled),
