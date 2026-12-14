@@ -1,0 +1,190 @@
+﻿"use client"
+
+import { Plus, Trash2 } from "lucide-react"
+import type { HeaderSettings, NavigationItem } from "@/types/theme"
+import {
+  Field,
+  SectionHeading,
+  TextArea,
+  TextInput,
+  ToggleRow,
+} from "@/components/editor/EditorField"
+import { Button } from "@/components/ui/button"
+
+type HeaderEditorProps = {
+  value: HeaderSettings
+  onChange: (next: HeaderSettings) => void
+}
+
+function createNavItem(index: number): NavigationItem {
+  return {
+    id: `nav-${Date.now()}-${index}`,
+    label: "New link",
+    href: "/",
+  }
+}
+
+export function HeaderEditor({ value, onChange }: HeaderEditorProps) {
+  const updateNav = (id: string, patch: Partial<NavigationItem>) => {
+    onChange({
+      ...value,
+      navigation: value.navigation.map((item) =>
+        item.id === id ? { ...item, ...patch } : item
+      ),
+    })
+  }
+
+  const addNavItem = () => {
+    onChange({
+      ...value,
+      navigation: [
+        ...value.navigation,
+        createNavItem(value.navigation.length + 1),
+      ],
+    })
+  }
+
+  const removeNavItem = (id: string) => {
+    onChange({
+      ...value,
+      navigation: value.navigation.filter((item) => item.id !== id),
+    })
+  }
+
+  return (
+    <div className="space-y-6">
+      <SectionHeading
+        title="Header & navigation"
+        description="Control your logo, menu links, and the announcement message above the header."
+      />
+
+      <div className="space-y-4">
+        <Field
+          label="Logo URL"
+          htmlFor="logo-url"
+          description="Use a full URL or a local path like /Images/logo.png. Leave empty to show the store-name fallback."
+        >
+          <TextInput
+            id="logo-url"
+            type="url"
+            value={value.logoUrl}
+            onChange={(e) => onChange({ ...value, logoUrl: e.target.value })}
+            placeholder="https://example.com/logo.png"
+            spellCheck={false}
+          />
+        </Field>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                Navigation menu
+              </p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                Edit link labels and destinations. Add or remove items as
+                needed.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={addNavItem}
+            >
+              <Plus className="h-4 w-4" />
+              Add link
+            </Button>
+          </div>
+
+          <div className="space-y-3">
+            {value.navigation.map((item, index) => (
+              <div
+                key={item.id}
+                className="rounded-xl border border-border/70 bg-background p-3"
+              >
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                    Link {index + 1}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => removeNavItem(item.id)}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
+                    aria-label={`Remove ${item.label || `link ${index + 1}`}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Label" htmlFor={`nav-label-${item.id}`}>
+                    <TextInput
+                      id={`nav-label-${item.id}`}
+                      value={item.label}
+                      onChange={(e) =>
+                        updateNav(item.id, { label: e.target.value })
+                      }
+                      placeholder="Shop"
+                    />
+                  </Field>
+                  <Field label="URL" htmlFor={`nav-href-${item.id}`}>
+                    <TextInput
+                      id={`nav-href-${item.id}`}
+                      value={item.href}
+                      onChange={(e) =>
+                        updateNav(item.id, { href: e.target.value })
+                      }
+                      placeholder="/shop"
+                      spellCheck={false}
+                    />
+                  </Field>
+                </div>
+              </div>
+            ))}
+            {value.navigation.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border/80 bg-muted/20 px-4 py-6 text-center text-sm text-muted-foreground">
+                No navigation links yet. Add a link to show it in the header.
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <ToggleRow
+            id="announcement-enabled"
+            label="Show announcement bar"
+            description="Display a short message above the store header."
+            checked={value.announcementBar.enabled}
+            onCheckedChange={(enabled) =>
+              onChange({
+                ...value,
+                announcementBar: { ...value.announcementBar, enabled },
+              })
+            }
+          />
+          <Field
+            label="Announcement text"
+            htmlFor="announcement-text"
+            description="Shown when the announcement bar is enabled."
+          >
+            <TextArea
+              id="announcement-text"
+              value={value.announcementBar.text}
+              onChange={(e) =>
+                onChange({
+                  ...value,
+                  announcementBar: {
+                    ...value.announcementBar,
+                    text: e.target.value,
+                  },
+                })
+              }
+              placeholder="Free shipping on orders over $75"
+              rows={2}
+              className="min-h-[72px]"
+            />
+          </Field>
+        </div>
+      </div>
+    </div>
+  )
+}

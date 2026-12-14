@@ -1,55 +1,36 @@
 ﻿"use client"
 
 import * as React from "react"
-import { ExternalLink, Monitor, Smartphone, Sparkles } from "lucide-react"
+import { ExternalLink, Monitor, Smartphone } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { DashboardTopbar } from "@/components/dashboard/DashboardTopbar"
 import { StorefrontPreview } from "@/components/storefront/StorefrontPreview"
-import { initialStoreTheme } from "@/data/mockData"
+import { initialStoreTheme, products } from "@/data/mockData"
+import type { StoreTheme } from "@/types/theme"
+import { EDITOR_TABS, type EditorTab } from "@/components/editor/tabs"
+import { TabNavigation } from "@/components/editor/TabNavigation"
+import { GeneralEditor } from "@/components/editor/GeneralEditor"
+import { HeaderEditor } from "@/components/editor/HeaderEditor"
+import { HeroEditor } from "@/components/editor/HeroEditor"
+import { FeaturedProductsEditor } from "@/components/editor/FeaturedProductsEditor"
+import { FooterEditor } from "@/components/editor/FooterEditor"
 
-export type EditorTab = "general" | "header" | "hero" | "products" | "footer"
 export type PreviewMode = "desktop" | "mobile"
 
-type TabItem = {
-  id: EditorTab
-  label: string
-  description: string
+type EditorPanelProps = {
+  activeTab: EditorTab
+  onTabChange: (tab: EditorTab) => void
+  theme: StoreTheme
+  onThemeChange: React.Dispatch<React.SetStateAction<StoreTheme>>
 }
-
-const TABS: TabItem[] = [
-  {
-    id: "general",
-    label: "General",
-    description: "Brand basics and theme tokens",
-  },
-  { id: "header", label: "Header", description: "Navigation and announcement" },
-  {
-    id: "hero",
-    label: "Hero Section",
-    description: "Primary storefront message",
-  },
-  {
-    id: "products",
-    label: "Featured Products",
-    description: "Curate products on display",
-  },
-  {
-    id: "footer",
-    label: "Footer",
-    description: "Supporting links and details",
-  },
-]
 
 function EditorPanel({
   activeTab,
   onTabChange,
-}: {
-  activeTab: EditorTab
-  onTabChange: (tab: EditorTab) => void
-}) {
-  const active = TABS.find((tab) => tab.id === activeTab) ?? TABS[0]
-
+  theme,
+  onThemeChange,
+}: EditorPanelProps) {
   return (
     <section
       aria-label="Theme customization panel"
@@ -70,88 +51,60 @@ function EditorPanel({
           </span>
         </div>
 
-        <div className="-mx-1 mt-5 overflow-x-auto px-1">
-          <div
-            className="flex min-w-max gap-1 rounded-xl bg-muted/60 p-1"
-            role="tablist"
-            aria-label="Customization sections"
-          >
-            {TABS.map((tab) => {
-              const isActive = tab.id === activeTab
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`editor-panel-${tab.id}`}
-                  id={`editor-tab-${tab.id}`}
-                  onClick={() => onTabChange(tab.id)}
-                  className={cn(
-                    "rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-all duration-150",
-                    isActive
-                      ? "bg-background text-foreground shadow-sm ring-1 ring-border/60"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {tab.label}
-                </button>
-              )
-            })}
-          </div>
+        <div className="mt-5">
+          <TabNavigation
+            tabs={EDITOR_TABS}
+            activeTab={activeTab}
+            onTabChange={onTabChange}
+          />
         </div>
       </div>
 
       <div
-        id={`editor-panel-${active.id}`}
+        id={`editor-panel-${activeTab}`}
         role="tabpanel"
-        aria-labelledby={`editor-tab-${active.id}`}
+        aria-labelledby={`editor-tab-${activeTab}`}
         className="px-5 py-5 sm:px-6 sm:py-6"
       >
-        <div className="space-y-5">
-          <div>
-            <p className="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
-              {active.label}
-            </p>
-            <h3 className="mt-2 text-lg font-semibold tracking-tight text-foreground">
-              {active.description}
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Customization controls for this section will be available in the
-              next phase. The layout is ready for form fields, toggles, and
-              content editors.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 p-5">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background text-foreground ring-1 ring-border/70">
-                <Sparkles className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-foreground">
-                  Editor controls coming next
-                </p>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  This panel will let you shape the{" "}
-                  <span className="font-medium text-foreground/80">
-                    {active.label.toLowerCase()}
-                  </span>{" "}
-                  area and see every change reflected instantly in the live
-                  preview.
-                </p>
-              </div>
-            </div>
-            <div className="mt-5 space-y-3" aria-hidden="true">
-              <div className="h-10 rounded-xl bg-background/80 ring-1 ring-border/60" />
-              <div className="h-10 rounded-xl bg-background/80 ring-1 ring-border/60" />
-              <div className="grid grid-cols-2 gap-3">
-                <div className="h-10 rounded-xl bg-background/80 ring-1 ring-border/60" />
-                <div className="h-10 rounded-xl bg-background/80 ring-1 ring-border/60" />
-              </div>
-            </div>
-          </div>
-        </div>
+        {activeTab === "general" ? (
+          <GeneralEditor
+            value={theme.general}
+            onChange={(general) =>
+              onThemeChange((prev) => ({ ...prev, general }))
+            }
+          />
+        ) : null}
+        {activeTab === "header" ? (
+          <HeaderEditor
+            value={theme.header}
+            onChange={(header) =>
+              onThemeChange((prev) => ({ ...prev, header }))
+            }
+          />
+        ) : null}
+        {activeTab === "hero" ? (
+          <HeroEditor
+            value={theme.hero}
+            onChange={(hero) => onThemeChange((prev) => ({ ...prev, hero }))}
+          />
+        ) : null}
+        {activeTab === "products" ? (
+          <FeaturedProductsEditor
+            value={theme.featuredProducts}
+            products={products}
+            onChange={(featuredProducts) =>
+              onThemeChange((prev) => ({ ...prev, featuredProducts }))
+            }
+          />
+        ) : null}
+        {activeTab === "footer" ? (
+          <FooterEditor
+            value={theme.footer}
+            onChange={(footer) =>
+              onThemeChange((prev) => ({ ...prev, footer }))
+            }
+          />
+        ) : null}
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-border/70 px-5 py-4 sm:px-6">
@@ -169,9 +122,11 @@ function EditorPanel({
 function PreviewPanel({
   mode,
   onModeChange,
+  theme,
 }: {
   mode: PreviewMode
   onModeChange: (mode: PreviewMode) => void
+  theme: StoreTheme
 }) {
   return (
     <section
@@ -190,7 +145,7 @@ function PreviewPanel({
           </div>
           <p className="mt-1 truncate text-sm text-muted-foreground">
             <span className="font-medium text-foreground/80">
-              {initialStoreTheme.general.storeName}
+              {theme.general.storeName || "Untitled store"}
             </span>
             <span className="mx-2 text-muted-foreground/50">·</span>
             storefront preview
@@ -256,7 +211,7 @@ function PreviewPanel({
         </div>
 
         <div className="overflow-x-auto pb-2">
-          <StorefrontPreview mode={mode} />
+          <StorefrontPreview mode={mode} theme={theme} products={products} />
         </div>
       </div>
     </section>
@@ -266,6 +221,7 @@ function PreviewPanel({
 export function DashboardShell() {
   const [activeTab, setActiveTab] = React.useState<EditorTab>("general")
   const [previewMode, setPreviewMode] = React.useState<PreviewMode>("desktop")
+  const [theme, setTheme] = React.useState<StoreTheme>(initialStoreTheme)
 
   return (
     <div className="min-h-screen bg-muted/30 text-foreground">
@@ -281,8 +237,8 @@ export function DashboardShell() {
               Customize your storefront
             </h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-[15px]">
-              Shape your brand, content, and layout in one place. Changes will
-              appear in the live preview as you edit.
+              Shape your brand, content, and layout in one place. Changes appear
+              in the live preview as you edit.
             </p>
           </div>
           <div className="flex items-center gap-2 self-start rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
@@ -292,8 +248,17 @@ export function DashboardShell() {
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,460px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,500px)_minmax(0,1fr)]">
-          <EditorPanel activeTab={activeTab} onTabChange={setActiveTab} />
-          <PreviewPanel mode={previewMode} onModeChange={setPreviewMode} />
+          <EditorPanel
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            theme={theme}
+            onThemeChange={setTheme}
+          />
+          <PreviewPanel
+            mode={previewMode}
+            onModeChange={setPreviewMode}
+            theme={theme}
+          />
         </div>
       </main>
     </div>
