@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { GripVertical } from "lucide-react"
-import type { StorefrontSectionId } from "@/types/theme"
+import { DEFAULT_SECTION_ORDER, type StorefrontSectionId } from "@/types/theme"
 import { cn } from "@/lib/utils"
 
 const SECTION_LABELS: Record<StorefrontSectionId, string> = {
@@ -40,6 +40,10 @@ export function SectionOrderEditor({
     null
   )
 
+  // Defensive default protects against older persisted themes that may not
+  // include sectionOrder yet.
+  const sections = Array.isArray(value) ? value : DEFAULT_SECTION_ORDER
+
   return (
     <div className="space-y-3 rounded-xl border border-border/70 bg-muted/10 p-4">
       <div>
@@ -51,7 +55,7 @@ export function SectionOrderEditor({
         </p>
       </div>
       <ul className="space-y-2">
-        {value.map((id) => (
+        {sections.map((id) => (
           <li
             key={id}
             draggable
@@ -61,7 +65,7 @@ export function SectionOrderEditor({
             }}
             onDrop={(e) => {
               e.preventDefault()
-              if (dragging) onChange(moveItem(value, dragging, id))
+              if (dragging) onChange(moveItem(sections, dragging, id))
               setDragging(null)
             }}
             onDragEnd={() => setDragging(null)}

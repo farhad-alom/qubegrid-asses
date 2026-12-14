@@ -7,14 +7,15 @@ import {
   loadStoredTheme,
   saveStoredTheme,
 } from "@/lib/themeStorage"
-import type {
-  FeaturedProductsSettings,
-  FooterSettings,
-  GeneralSettings,
-  HeaderSettings,
-  HeroSettings,
-  StoreTheme,
-  StorefrontSectionId,
+import {
+  DEFAULT_SECTION_ORDER,
+  type FeaturedProductsSettings,
+  type FooterSettings,
+  type GeneralSettings,
+  type HeaderSettings,
+  type HeroSettings,
+  type StoreTheme,
+  type StorefrontSectionId,
 } from "@/types/theme"
 
 const HISTORY_LIMIT = 50
@@ -27,6 +28,45 @@ function cloneTheme(theme: StoreTheme): StoreTheme {
 
 function themesEqual(a: StoreTheme, b: StoreTheme): boolean {
   return JSON.stringify(a) === JSON.stringify(b)
+}
+
+function normalizeTheme(theme: StoreTheme): StoreTheme {
+  return {
+    ...theme,
+    general: { ...initialStoreTheme.general, ...theme.general },
+    header: {
+      ...initialStoreTheme.header,
+      ...theme.header,
+      navigation: Array.isArray(theme.header?.navigation)
+        ? [...theme.header.navigation]
+        : [...initialStoreTheme.header.navigation],
+      announcementBar: {
+        ...initialStoreTheme.header.announcementBar,
+        ...theme.header?.announcementBar,
+      },
+    },
+    hero: { ...initialStoreTheme.hero, ...theme.hero },
+    featuredProducts: {
+      ...initialStoreTheme.featuredProducts,
+      ...theme.featuredProducts,
+      selectedProductIds: Array.isArray(
+        theme.featuredProducts?.selectedProductIds
+      )
+        ? [...theme.featuredProducts.selectedProductIds]
+        : [...initialStoreTheme.featuredProducts.selectedProductIds],
+    },
+    footer: {
+      ...initialStoreTheme.footer,
+      ...theme.footer,
+      socialLinks: Array.isArray(theme.footer?.socialLinks)
+        ? [...theme.footer.socialLinks]
+        : [...initialStoreTheme.footer.socialLinks],
+    },
+    sectionOrder:
+      Array.isArray(theme.sectionOrder) && theme.sectionOrder.length > 0
+        ? [...theme.sectionOrder]
+        : [...DEFAULT_SECTION_ORDER],
+  }
 }
 
 export type UseThemeConfigReturn = {
@@ -47,7 +87,9 @@ export type UseThemeConfigReturn = {
 export function useThemeConfig(
   initialTheme: StoreTheme = initialStoreTheme
 ): UseThemeConfigReturn {
-  const [theme, setTheme] = React.useState<StoreTheme>(initialTheme)
+  const [theme, setTheme] = React.useState<StoreTheme>(() =>
+    normalizeTheme(initialTheme)
+  )
   const [past, setPast] = React.useState<StoreTheme[]>([])
   const [future, setFuture] = React.useState<StoreTheme[]>([])
   const [hydrated, setHydrated] = React.useState(false)
@@ -57,7 +99,7 @@ export function useThemeConfig(
     const stored = loadStoredTheme()
     if (stored && !themesEqual(stored, initialTheme)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage after mount to avoid SSR mismatch
-      setTheme(stored)
+      setTheme(normalizeTheme(stored))
     }
     setHydrated(true)
   }, [initialTheme])
@@ -156,7 +198,7 @@ export function useThemeConfig(
   const resetTheme = React.useCallback(() => {
     setPast([])
     setFuture([])
-    setTheme(cloneTheme(initialTheme))
+    setTheme(cloneTheme(normalizeTheme(initialTheme)))
     clearStoredTheme()
   }, [initialTheme])
 

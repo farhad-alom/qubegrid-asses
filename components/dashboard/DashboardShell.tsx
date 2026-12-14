@@ -1,14 +1,7 @@
 ﻿"use client"
 
 import * as React from "react"
-import {
-  ExternalLink,
-  Monitor,
-  Redo2,
-  RotateCcw,
-  Smartphone,
-  Undo2,
-} from "lucide-react"
+import { Monitor, Redo2, RotateCcw, Smartphone, Undo2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { DashboardTopbar } from "@/components/dashboard/DashboardTopbar"
@@ -251,15 +244,6 @@ function PreviewPanel({
               <span className="hidden sm:inline">Mobile</span>
             </button>
           </div>
-          <Button
-            variant="outline"
-            size="icon"
-            className="hidden text-muted-foreground md:inline-flex"
-            aria-label="Open preview in new context (visual only)"
-            type="button"
-          >
-            <ExternalLink className="h-4 w-4" />
-          </Button>
         </div>
       </div>
 

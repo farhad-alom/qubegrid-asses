@@ -12,8 +12,10 @@ import {
   type StorefrontSectionId,
 } from "@/types/theme"
 
-export const THEME_STORAGE_KEY = "lumaforge.store-theme.v1"
-const STORAGE_VERSION = 1
+export const THEME_STORAGE_KEY = "lumaforge.store-theme.v2"
+const LEGACY_THEME_STORAGE_KEY = "lumaforge.store-theme.v1"
+const STORAGE_VERSION = 2
+const SUPPORTED_VERSIONS = new Set([1, 2])
 
 type StoredThemePayload = {
   version: number
@@ -204,19 +206,47 @@ export function sanitizeTheme(input: unknown): StoreTheme | null {
   }
 }
 
+function parseStoredTheme(raw: string): StoreTheme | null {
+  const parsed = JSON.parse(raw) as unknown
+  // support both versioned payload and raw theme (back-compat)
+  if (isRecord(parsed) && "version" in parsed && "theme" in parsed) {
+    const payload = parsed as StoredThemePayload
+    if (
+      typeof payload.version !== "number" ||
+      !SUPPORTED_VERSIONS.has(payload.version)
+    ) {
+      return null
+    }
+    return sanitizeTheme(payload.theme)
+  }
+  return sanitizeTheme(parsed)
+}
+
 export function loadStoredTheme(): StoreTheme | null {
   if (typeof window === "undefined") return null
   try {
-    const raw = window.localStorage.getItem(THEME_STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as unknown
-    // support both versioned payload and raw theme (back-compat)
-    if (isRecord(parsed) && "version" in parsed && "theme" in parsed) {
-      const payload = parsed as StoredThemePayload
-      if (payload.version !== STORAGE_VERSION) return null
-      return sanitizeTheme(payload.theme)
+    let raw = window.localStorage.getItem(THEME_STORAGE_KEY)
+    let isLegacy = false
+
+    if (!raw) {
+      raw = window.localStorage.getItem(LEGACY_THEME_STORAGE_KEY)
+      isLegacy = raw !== null
     }
-    return sanitizeTheme(parsed)
+    if (!raw) return null
+
+    const stored = parseStoredTheme(raw)
+    if (!stored) {
+      window.localStorage.removeItem(THEME_STORAGE_KEY)
+      window.localStorage.removeItem(LEGACY_THEME_STORAGE_KEY)
+      return null
+    }
+
+    if (isLegacy) {
+      saveStoredTheme(stored)
+      window.localStorage.removeItem(LEGACY_THEME_STORAGE_KEY)
+    }
+
+    return stored
   } catch {
     return null
   }
@@ -236,6 +266,7 @@ export function clearStoredTheme(): void {
   if (typeof window === "undefined") return
   try {
     window.localStorage.removeItem(THEME_STORAGE_KEY)
+    window.localStorage.removeItem(LEGACY_THEME_STORAGE_KEY)
   } catch {
     // ignore
   }
