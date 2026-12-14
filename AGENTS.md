@@ -7,6 +7,29 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+the codes will be must neat and clean and maintainable and resuaable. 
+
+
+LumaForge – Storefront Theme Studio
+Development Roadmap — 10 Phases
+Project tagline: Design Your Store. Customize Your Experience.
+
+Project objective: Build a polished, responsive ecommerce theme customization dashboard with a left-side editor and a right-side live storefront preview. All customization must work locally without a backend or external API.
+
+Global Instructions for Agent
+Follow the existing project configuration; do not recreate or unnecessarily replace the project.
+The project already uses Next.js 16.4.6, React 19, TypeScript, Tailwind CSS 4, shadcn/ui and Lucide React.
+The existing app/page.tsx is a starter screen and will be replaced with the LumaForge dashboard.
+Before changing Next.js code, read the relevant documentation available inside node_modules/next/dist/docs/, as instructed by the existing AGENTS.md.
+Use the App Router, reusable components, strict TypeScript types and clean architecture.
+Keep the interface visually polished, modern, premium, accessible and consistent.
+Do not create a backend, database, API route or unnecessary server integration.
+Do not invent features that are outside the assessment requirements.
+Do not put the entire application inside one component.
+Reuse the single mock-data source created in Phase 03.
+Complete each Phase, run the relevant checks and report the result before proceeding.
+Do not silently skip failed checks or leave broken functionality for later phases.
+
 
 
 this is the project instructions :
