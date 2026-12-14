@@ -6,8 +6,15 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { DashboardTopbar } from "@/components/dashboard/DashboardTopbar"
 import { StorefrontPreview } from "@/components/storefront/StorefrontPreview"
-import { initialStoreTheme, products } from "@/data/mockData"
-import type { StoreTheme } from "@/types/theme"
+import { products } from "@/data/mockData"
+import type {
+  FeaturedProductsSettings,
+  FooterSettings,
+  GeneralSettings,
+  HeaderSettings,
+  HeroSettings,
+  StoreTheme,
+} from "@/types/theme"
 import { EDITOR_TABS, type EditorTab } from "@/components/editor/tabs"
 import { TabNavigation } from "@/components/editor/TabNavigation"
 import { GeneralEditor } from "@/components/editor/GeneralEditor"
@@ -15,6 +22,7 @@ import { HeaderEditor } from "@/components/editor/HeaderEditor"
 import { HeroEditor } from "@/components/editor/HeroEditor"
 import { FeaturedProductsEditor } from "@/components/editor/FeaturedProductsEditor"
 import { FooterEditor } from "@/components/editor/FooterEditor"
+import { useThemeConfig } from "@/hooks/useThemeConfig"
 
 export type PreviewMode = "desktop" | "mobile"
 
@@ -22,14 +30,22 @@ type EditorPanelProps = {
   activeTab: EditorTab
   onTabChange: (tab: EditorTab) => void
   theme: StoreTheme
-  onThemeChange: React.Dispatch<React.SetStateAction<StoreTheme>>
+  onGeneralChange: (general: GeneralSettings) => void
+  onHeaderChange: (header: HeaderSettings) => void
+  onHeroChange: (hero: HeroSettings) => void
+  onFeaturedProductsChange: (featuredProducts: FeaturedProductsSettings) => void
+  onFooterChange: (footer: FooterSettings) => void
 }
 
 function EditorPanel({
   activeTab,
   onTabChange,
   theme,
-  onThemeChange,
+  onGeneralChange,
+  onHeaderChange,
+  onHeroChange,
+  onFeaturedProductsChange,
+  onFooterChange,
 }: EditorPanelProps) {
   return (
     <section
@@ -67,43 +83,23 @@ function EditorPanel({
         className="px-5 py-5 sm:px-6 sm:py-6"
       >
         {activeTab === "general" ? (
-          <GeneralEditor
-            value={theme.general}
-            onChange={(general) =>
-              onThemeChange((prev) => ({ ...prev, general }))
-            }
-          />
+          <GeneralEditor value={theme.general} onChange={onGeneralChange} />
         ) : null}
         {activeTab === "header" ? (
-          <HeaderEditor
-            value={theme.header}
-            onChange={(header) =>
-              onThemeChange((prev) => ({ ...prev, header }))
-            }
-          />
+          <HeaderEditor value={theme.header} onChange={onHeaderChange} />
         ) : null}
         {activeTab === "hero" ? (
-          <HeroEditor
-            value={theme.hero}
-            onChange={(hero) => onThemeChange((prev) => ({ ...prev, hero }))}
-          />
+          <HeroEditor value={theme.hero} onChange={onHeroChange} />
         ) : null}
         {activeTab === "products" ? (
           <FeaturedProductsEditor
             value={theme.featuredProducts}
             products={products}
-            onChange={(featuredProducts) =>
-              onThemeChange((prev) => ({ ...prev, featuredProducts }))
-            }
+            onChange={onFeaturedProductsChange}
           />
         ) : null}
         {activeTab === "footer" ? (
-          <FooterEditor
-            value={theme.footer}
-            onChange={(footer) =>
-              onThemeChange((prev) => ({ ...prev, footer }))
-            }
-          />
+          <FooterEditor value={theme.footer} onChange={onFooterChange} />
         ) : null}
       </div>
 
@@ -221,7 +217,14 @@ function PreviewPanel({
 export function DashboardShell() {
   const [activeTab, setActiveTab] = React.useState<EditorTab>("general")
   const [previewMode, setPreviewMode] = React.useState<PreviewMode>("desktop")
-  const [theme, setTheme] = React.useState<StoreTheme>(initialStoreTheme)
+  const {
+    theme,
+    updateGeneral,
+    updateHeader,
+    updateHero,
+    updateFeaturedProducts,
+    updateFooter,
+  } = useThemeConfig()
 
   return (
     <div className="min-h-screen bg-muted/30 text-foreground">
@@ -252,7 +255,11 @@ export function DashboardShell() {
             activeTab={activeTab}
             onTabChange={setActiveTab}
             theme={theme}
-            onThemeChange={setTheme}
+            onGeneralChange={updateGeneral}
+            onHeaderChange={updateHeader}
+            onHeroChange={updateHero}
+            onFeaturedProductsChange={updateFeaturedProducts}
+            onFooterChange={updateFooter}
           />
           <PreviewPanel
             mode={previewMode}
