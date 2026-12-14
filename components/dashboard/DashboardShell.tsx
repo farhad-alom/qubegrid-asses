@@ -1,10 +1,12 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import { ExternalLink, Monitor, Smartphone, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { DashboardTopbar } from "@/components/dashboard/DashboardTopbar"
+import { StorefrontPreview } from "@/components/storefront/StorefrontPreview"
+import { initialStoreTheme } from "@/data/mockData"
 
 export type EditorTab = "general" | "header" | "hero" | "products" | "footer"
 export type PreviewMode = "desktop" | "mobile"
@@ -164,142 +166,6 @@ function EditorPanel({
   )
 }
 
-function StorefrontPreview({ mode }: { mode: PreviewMode }) {
-  return (
-    <div
-      className={cn(
-        "mx-auto flex w-full flex-col overflow-hidden rounded-[1.25rem] border border-border/70 bg-white shadow-sm transition-all duration-300",
-        mode === "mobile" ? "max-w-[390px]" : "max-w-full"
-      )}
-    >
-      <div className="border-b border-neutral-200/80 bg-neutral-950 px-4 py-2 text-center text-[11px] font-medium tracking-wide text-neutral-200">
-        Free shipping on orders over $75
-      </div>
-      <div className="flex items-center justify-between border-b border-neutral-200/80 px-5 py-4">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-white">
-            <span className="text-[10px] font-semibold">LF</span>
-          </div>
-          <span className="text-sm font-semibold tracking-tight text-neutral-900">
-            LumaForge
-          </span>
-        </div>
-        <div className="hidden items-center gap-5 text-xs font-medium text-neutral-600 md:flex">
-          <span>Shop</span>
-          <span>Collections</span>
-          <span>About</span>
-          <span>Contact</span>
-        </div>
-        <div className="h-8 w-8 rounded-full bg-neutral-100 ring-1 ring-neutral-200/80" />
-      </div>
-
-      <div className="relative overflow-hidden bg-neutral-100">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/Images/hero-banner.jpg')" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-neutral-950/72 via-neutral-950/45 to-neutral-950/10" />
-        <div className="relative px-6 py-14 sm:px-10 sm:py-16">
-          <p className="text-[11px] font-semibold tracking-[0.22em] text-neutral-200 uppercase">
-            New collection
-          </p>
-          <h2 className="mt-3 max-w-md text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Elevate your everyday essentials.
-          </h2>
-          <p className="mt-3 max-w-md text-sm leading-6 text-neutral-200/90">
-            A curated storefront experience designed to feel refined, modern,
-            and unmistakably yours.
-          </p>
-          <div className="mt-6 inline-flex rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-neutral-900 shadow-sm">
-            Shop the collection
-          </div>
-        </div>
-      </div>
-
-      <div className="px-5 py-8 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-semibold tracking-[0.18em] text-neutral-500 uppercase">
-              Featured
-            </p>
-            <h3 className="mt-2 text-xl font-semibold tracking-tight text-neutral-900">
-              Featured products
-            </h3>
-          </div>
-          <span className="text-xs font-medium text-neutral-500">View all</span>
-        </div>
-        <div
-          className={cn(
-            "mt-6 grid gap-4",
-            mode === "mobile" ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-4"
-          )}
-        >
-          {[
-            {
-              name: "Minimal Watch",
-              price: "$129",
-              image: "/Images/watch.jpg",
-            },
-            {
-              name: "Leather Handbag",
-              price: "$89",
-              image: "/Images/handbag.jpg",
-            },
-            {
-              name: "Classic Sneakers",
-              price: "$74",
-              image: "/Images/sneakers.jpg",
-            },
-            {
-              name: "Signature Scent",
-              price: "$58",
-              image: "/Images/perfume.jpg",
-            },
-          ].map((product) => (
-            <div key={product.name} className="group">
-              <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-neutral-100 ring-1 ring-neutral-200/70">
-                <div
-                  className="h-full w-full bg-cover bg-center"
-                  style={{ backgroundImage: `url('${product.image}')` }}
-                  role="img"
-                  aria-label={product.name}
-                />
-              </div>
-              <p className="mt-3 text-sm font-medium text-neutral-900">
-                {product.name}
-              </p>
-              <p className="mt-1 text-sm text-neutral-500">{product.price}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="border-t border-neutral-200/80 bg-neutral-50 px-6 py-8">
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div>
-            <p className="text-sm font-semibold text-neutral-900">LumaForge</p>
-            <p className="mt-2 max-w-xs text-sm leading-6 text-neutral-600">
-              A modern storefront template built for brands that value clarity
-              and craft.
-            </p>
-          </div>
-          <div className="sm:text-right">
-            <p className="text-xs font-medium tracking-[0.16em] text-neutral-500 uppercase">
-              Follow
-            </p>
-            <p className="mt-2 text-sm text-neutral-600">
-              Instagram · X · Facebook
-            </p>
-          </div>
-        </div>
-        <div className="mt-6 border-t border-neutral-200/80 pt-4 text-xs text-neutral-500">
-          © 2026 LumaForge. All rights reserved.
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function PreviewPanel({
   mode,
   onModeChange,
@@ -323,7 +189,9 @@ function PreviewPanel({
             </span>
           </div>
           <p className="mt-1 truncate text-sm text-muted-foreground">
-            <span className="font-medium text-foreground/80">LumaForge</span>
+            <span className="font-medium text-foreground/80">
+              {initialStoreTheme.general.storeName}
+            </span>
             <span className="mx-2 text-muted-foreground/50">·</span>
             storefront preview
           </p>
