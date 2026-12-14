@@ -1,7 +1,14 @@
 ﻿"use client"
 
 import * as React from "react"
-import { ExternalLink, Monitor, Smartphone } from "lucide-react"
+import {
+  ExternalLink,
+  Monitor,
+  Redo2,
+  RotateCcw,
+  Smartphone,
+  Undo2,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { DashboardTopbar } from "@/components/dashboard/DashboardTopbar"
@@ -14,6 +21,7 @@ import type {
   HeaderSettings,
   HeroSettings,
   StoreTheme,
+  StorefrontSectionId,
 } from "@/types/theme"
 import { EDITOR_TABS, type EditorTab } from "@/components/editor/tabs"
 import { TabNavigation } from "@/components/editor/TabNavigation"
@@ -23,6 +31,7 @@ import { HeroEditor } from "@/components/editor/HeroEditor"
 import { FeaturedProductsEditor } from "@/components/editor/FeaturedProductsEditor"
 import { FooterEditor } from "@/components/editor/FooterEditor"
 import { useThemeConfig } from "@/hooks/useThemeConfig"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 
 export type PreviewMode = "desktop" | "mobile"
 
@@ -30,22 +39,36 @@ type EditorPanelProps = {
   activeTab: EditorTab
   onTabChange: (tab: EditorTab) => void
   theme: StoreTheme
+  canUndo: boolean
+  canRedo: boolean
+  statusMessage: string | null
   onGeneralChange: (general: GeneralSettings) => void
   onHeaderChange: (header: HeaderSettings) => void
   onHeroChange: (hero: HeroSettings) => void
   onFeaturedProductsChange: (featuredProducts: FeaturedProductsSettings) => void
   onFooterChange: (footer: FooterSettings) => void
+  onSectionOrderChange: (sectionOrder: StorefrontSectionId[]) => void
+  onUndo: () => void
+  onRedo: () => void
+  onResetRequest: () => void
 }
 
 function EditorPanel({
   activeTab,
   onTabChange,
   theme,
+  canUndo,
+  canRedo,
+  statusMessage,
   onGeneralChange,
   onHeaderChange,
   onHeroChange,
   onFeaturedProductsChange,
   onFooterChange,
+  onSectionOrderChange,
+  onUndo,
+  onRedo,
+  onResetRequest,
 }: EditorPanelProps) {
   return (
     <section
@@ -67,7 +90,49 @@ function EditorPanel({
           </span>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onUndo}
+            disabled={!canUndo}
+          >
+            <Undo2 className="h-4 w-4" />
+            Undo
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onRedo}
+            disabled={!canRedo}
+          >
+            <Redo2 className="h-4 w-4" />
+            Redo
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onResetRequest}
+            className="text-muted-foreground"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Reset theme
+          </Button>
+          <span
+            className={cn(
+              "ml-auto text-xs text-emerald-700 transition-opacity duration-300",
+              statusMessage ? "opacity-100" : "opacity-0"
+            )}
+            aria-live="polite"
+          >
+            {statusMessage ?? "Saved"}
+          </span>
+        </div>
+
+        <div className="mt-4">
           <TabNavigation
             tabs={EDITOR_TABS}
             activeTab={activeTab}
@@ -83,7 +148,12 @@ function EditorPanel({
         className="px-5 py-5 sm:px-6 sm:py-6"
       >
         {activeTab === "general" ? (
-          <GeneralEditor value={theme.general} onChange={onGeneralChange} />
+          <GeneralEditor
+            value={theme.general}
+            sectionOrder={theme.sectionOrder}
+            onChange={onGeneralChange}
+            onSectionOrderChange={onSectionOrderChange}
+          />
         ) : null}
         {activeTab === "header" ? (
           <HeaderEditor value={theme.header} onChange={onHeaderChange} />
@@ -105,7 +175,7 @@ function EditorPanel({
 
       <div className="flex items-center justify-between gap-3 border-t border-border/70 px-5 py-4 sm:px-6">
         <p className="text-xs text-muted-foreground">
-          All changes are saved locally in your browser.
+          Changes are saved locally in your browser.
         </p>
         <span className="text-xs font-medium text-muted-foreground">
           Draft workspace
@@ -241,14 +311,69 @@ function PreviewPanel({
 export function DashboardShell() {
   const [activeTab, setActiveTab] = React.useState<EditorTab>("general")
   const [previewMode, setPreviewMode] = React.useState<PreviewMode>("desktop")
+  const [confirmResetOpen, setConfirmResetOpen] = React.useState(false)
+  const [statusMessage, setStatusMessage] = React.useState<string | null>(null)
+  const statusTimerRef = React.useRef<number | null>(null)
+
   const {
     theme,
+    canUndo,
+    canRedo,
     updateGeneral,
     updateHeader,
     updateHero,
     updateFeaturedProducts,
     updateFooter,
+    updateSectionOrder,
+    undo,
+    redo,
+    resetTheme,
   } = useThemeConfig()
+
+  const showStatus = React.useCallback((message: string) => {
+    setStatusMessage(message)
+    if (statusTimerRef.current) window.clearTimeout(statusTimerRef.current)
+    statusTimerRef.current = window.setTimeout(
+      () => setStatusMessage(null),
+      1800
+    )
+  }, [])
+
+  React.useEffect(() => {
+    return () => {
+      if (statusTimerRef.current) window.clearTimeout(statusTimerRef.current)
+    }
+  }, [])
+
+  const handleUndo = () => {
+    undo()
+    showStatus("Undone")
+  }
+  const handleRedo = () => {
+    redo()
+    showStatus("Redone")
+  }
+  const handleReset = () => {
+    resetTheme()
+    setConfirmResetOpen(false)
+    showStatus("Theme reset")
+  }
+
+  // Show "Saved locally" when theme changes after mount (skip noisy initial state by simple debounce)
+  const hasMountedRef = React.useRef(false)
+  React.useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true
+      return
+    }
+    // don't override explicit action messages immediately except generic save
+    if (statusTimerRef.current) window.clearTimeout(statusTimerRef.current)
+    setStatusMessage("Saved locally")
+    statusTimerRef.current = window.setTimeout(
+      () => setStatusMessage(null),
+      1400
+    )
+  }, [theme])
 
   return (
     <div className="min-h-screen bg-muted/30 text-foreground">
@@ -270,7 +395,7 @@ export function DashboardShell() {
           </div>
           <div className="flex items-center gap-2 self-start rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Live preview ready
+            Autosaved locally
           </div>
         </div>
 
@@ -279,11 +404,18 @@ export function DashboardShell() {
             activeTab={activeTab}
             onTabChange={setActiveTab}
             theme={theme}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            statusMessage={statusMessage}
             onGeneralChange={updateGeneral}
             onHeaderChange={updateHeader}
             onHeroChange={updateHero}
             onFeaturedProductsChange={updateFeaturedProducts}
             onFooterChange={updateFooter}
+            onSectionOrderChange={updateSectionOrder}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            onResetRequest={() => setConfirmResetOpen(true)}
           />
           <PreviewPanel
             mode={previewMode}
@@ -292,6 +424,16 @@ export function DashboardShell() {
           />
         </div>
       </main>
+
+      <ConfirmDialog
+        open={confirmResetOpen}
+        title="Reset theme changes?"
+        description="This will discard your current customizations and restore the original LumaForge theme. This action can’t be undone."
+        confirmLabel="Reset theme"
+        cancelLabel="Keep editing"
+        onConfirm={handleReset}
+        onCancel={() => setConfirmResetOpen(false)}
+      />
     </div>
   )
 }

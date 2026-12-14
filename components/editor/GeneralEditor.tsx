@@ -1,12 +1,13 @@
 ﻿"use client"
 
-import type { GeneralSettings } from "@/types/theme"
+import type { GeneralSettings, StorefrontSectionId } from "@/types/theme"
 import {
   Field,
   SelectInput,
   SectionHeading,
   TextInput,
 } from "@/components/editor/EditorField"
+import { SectionOrderEditor } from "@/components/editor/SectionOrderEditor"
 
 const FONT_OPTIONS = [
   { value: "Geist", label: "Geist (Default)" },
@@ -17,7 +18,9 @@ const FONT_OPTIONS = [
 
 type GeneralEditorProps = {
   value: GeneralSettings
+  sectionOrder: StorefrontSectionId[]
   onChange: (next: GeneralSettings) => void
+  onSectionOrderChange: (next: StorefrontSectionId[]) => void
 }
 
 function normalizeHex(value: string): string {
@@ -87,7 +90,12 @@ function ColorField({
   )
 }
 
-export function GeneralEditor({ value, onChange }: GeneralEditorProps) {
+export function GeneralEditor({
+  value,
+  sectionOrder,
+  onChange,
+  onSectionOrderChange,
+}: GeneralEditorProps) {
   return (
     <div className="space-y-6">
       <SectionHeading
@@ -146,6 +154,11 @@ export function GeneralEditor({ value, onChange }: GeneralEditorProps) {
             ))}
           </SelectInput>
         </Field>
+
+        <SectionOrderEditor
+          value={sectionOrder}
+          onChange={onSectionOrderChange}
+        />
       </div>
     </div>
   )

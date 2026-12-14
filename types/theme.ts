@@ -58,10 +58,21 @@ export interface FooterSettings {
   copyrightText: string
 }
 
+export type StorefrontSectionId =
+  "header" | "hero" | "featuredProducts" | "footer"
+
+export const DEFAULT_SECTION_ORDER: StorefrontSectionId[] = [
+  "header",
+  "hero",
+  "featuredProducts",
+  "footer",
+]
+
 export interface StoreTheme {
   general: GeneralSettings
   header: HeaderSettings
   hero: HeroSettings
   featuredProducts: FeaturedProductsSettings
   footer: FooterSettings
+  sectionOrder: StorefrontSectionId[]
 }

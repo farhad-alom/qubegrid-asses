@@ -1,7 +1,12 @@
-﻿"use client"
+"use client"
 
 import * as React from "react"
 import { initialStoreTheme } from "@/data/mockData"
+import {
+  clearStoredTheme,
+  loadStoredTheme,
+  saveStoredTheme,
+} from "@/lib/themeStorage"
 import type {
   FeaturedProductsSettings,
   FooterSettings,
@@ -9,15 +14,33 @@ import type {
   HeaderSettings,
   HeroSettings,
   StoreTheme,
+  StorefrontSectionId,
 } from "@/types/theme"
+
+const HISTORY_LIMIT = 50
+
+function cloneTheme(theme: StoreTheme): StoreTheme {
+  // StoreTheme is plain JSON-safe data; structuredClone keeps updates immutable.
+  if (typeof structuredClone === "function") return structuredClone(theme)
+  return JSON.parse(JSON.stringify(theme)) as StoreTheme
+}
+
+function themesEqual(a: StoreTheme, b: StoreTheme): boolean {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
 
 export type UseThemeConfigReturn = {
   theme: StoreTheme
+  canUndo: boolean
+  canRedo: boolean
   updateGeneral: (general: GeneralSettings) => void
   updateHeader: (header: HeaderSettings) => void
   updateHero: (hero: HeroSettings) => void
   updateFeaturedProducts: (featuredProducts: FeaturedProductsSettings) => void
   updateFooter: (footer: FooterSettings) => void
+  updateSectionOrder: (sectionOrder: StorefrontSectionId[]) => void
+  undo: () => void
+  redo: () => void
   resetTheme: () => void
 }
 
@@ -25,41 +48,130 @@ export function useThemeConfig(
   initialTheme: StoreTheme = initialStoreTheme
 ): UseThemeConfigReturn {
   const [theme, setTheme] = React.useState<StoreTheme>(initialTheme)
+  const [past, setPast] = React.useState<StoreTheme[]>([])
+  const [future, setFuture] = React.useState<StoreTheme[]>([])
+  const [hydrated, setHydrated] = React.useState(false)
 
-  const updateGeneral = React.useCallback((general: GeneralSettings) => {
-    setTheme((prev) => ({ ...prev, general }))
-  }, [])
+  // Load saved theme after mount (avoids SSR/client mismatch and window access on server)
+  React.useEffect(() => {
+    const stored = loadStoredTheme()
+    if (stored && !themesEqual(stored, initialTheme)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage after mount to avoid SSR mismatch
+      setTheme(stored)
+    }
+    setHydrated(true)
+  }, [initialTheme])
 
-  const updateHeader = React.useCallback((header: HeaderSettings) => {
-    setTheme((prev) => ({ ...prev, header }))
-  }, [])
+  // Persist on changes after hydration
+  React.useEffect(() => {
+    if (!hydrated) return
+    saveStoredTheme(theme)
+  }, [theme, hydrated])
 
-  const updateHero = React.useCallback((hero: HeroSettings) => {
-    setTheme((prev) => ({ ...prev, hero }))
-  }, [])
-
-  const updateFeaturedProducts = React.useCallback(
-    (featuredProducts: FeaturedProductsSettings) => {
-      setTheme((prev) => ({ ...prev, featuredProducts }))
+  const commit = React.useCallback(
+    (updater: (prev: StoreTheme) => StoreTheme) => {
+      setTheme((prev) => {
+        const next = updater(prev)
+        if (themesEqual(prev, next)) return prev
+        setPast((history) => [
+          ...history.slice(-(HISTORY_LIMIT - 1)),
+          cloneTheme(prev),
+        ])
+        setFuture([])
+        return next
+      })
     },
     []
   )
 
-  const updateFooter = React.useCallback((footer: FooterSettings) => {
-    setTheme((prev) => ({ ...prev, footer }))
+  const updateGeneral = React.useCallback(
+    (general: GeneralSettings) => {
+      commit((prev) => ({ ...prev, general }))
+    },
+    [commit]
+  )
+
+  const updateHeader = React.useCallback(
+    (header: HeaderSettings) => {
+      commit((prev) => ({ ...prev, header }))
+    },
+    [commit]
+  )
+
+  const updateHero = React.useCallback(
+    (hero: HeroSettings) => {
+      commit((prev) => ({ ...prev, hero }))
+    },
+    [commit]
+  )
+
+  const updateFeaturedProducts = React.useCallback(
+    (featuredProducts: FeaturedProductsSettings) => {
+      commit((prev) => ({ ...prev, featuredProducts }))
+    },
+    [commit]
+  )
+
+  const updateFooter = React.useCallback(
+    (footer: FooterSettings) => {
+      commit((prev) => ({ ...prev, footer }))
+    },
+    [commit]
+  )
+
+  const updateSectionOrder = React.useCallback(
+    (sectionOrder: StorefrontSectionId[]) => {
+      commit((prev) => ({ ...prev, sectionOrder }))
+    },
+    [commit]
+  )
+
+  const undo = React.useCallback(() => {
+    setPast((history) => {
+      if (history.length === 0) return history
+      const previous = history[history.length - 1]
+      setTheme((current) => {
+        setFuture((f) => [cloneTheme(current), ...f].slice(0, HISTORY_LIMIT))
+        return previous
+      })
+      return history.slice(0, -1)
+    })
+  }, [])
+
+  const redo = React.useCallback(() => {
+    setFuture((f) => {
+      if (f.length === 0) return f
+      const [next, ...rest] = f
+      setTheme((current) => {
+        setPast((history) => [
+          ...history.slice(-(HISTORY_LIMIT - 1)),
+          cloneTheme(current),
+        ])
+        return next
+      })
+      return rest
+    })
   }, [])
 
   const resetTheme = React.useCallback(() => {
-    setTheme(initialTheme)
+    setPast([])
+    setFuture([])
+    setTheme(cloneTheme(initialTheme))
+    clearStoredTheme()
   }, [initialTheme])
 
   return {
     theme,
+    canUndo: past.length > 0,
+    canRedo: future.length > 0,
     updateGeneral,
     updateHeader,
     updateHero,
     updateFeaturedProducts,
     updateFooter,
+    updateSectionOrder,
+    undo,
+    redo,
     resetTheme,
   }
 }

@@ -1,6 +1,7 @@
 ﻿"use client"
 
-import { Plus, Trash2 } from "lucide-react"
+import * as React from "react"
+import { Plus, Trash2, Upload } from "lucide-react"
 import type { HeaderSettings, NavigationItem } from "@/types/theme"
 import {
   Field,
@@ -25,6 +26,32 @@ function createNavItem(index: number): NavigationItem {
 }
 
 export function HeaderEditor({ value, onChange }: HeaderEditorProps) {
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null)
+  const localObjectUrlRef = React.useRef<string | null>(null)
+
+  React.useEffect(() => {
+    return () => {
+      if (localObjectUrlRef.current?.startsWith("blob:")) {
+        URL.revokeObjectURL(localObjectUrlRef.current)
+      }
+    }
+  }, [])
+
+  const setLogoUrl = (logoUrl: string) => {
+    onChange({ ...value, logoUrl })
+  }
+
+  const handleLocalLogo = (file: File | null) => {
+    if (!file) return
+    const nextUrl = URL.createObjectURL(file)
+    const previous = localObjectUrlRef.current
+    localObjectUrlRef.current = nextUrl
+    setLogoUrl(nextUrl)
+    if (previous && previous.startsWith("blob:") && previous !== nextUrl) {
+      URL.revokeObjectURL(previous)
+    }
+  }
+
   const updateNav = (id: string, patch: Partial<NavigationItem>) => {
     onChange({
       ...value,
@@ -62,16 +89,49 @@ export function HeaderEditor({ value, onChange }: HeaderEditorProps) {
         <Field
           label="Logo URL"
           htmlFor="logo-url"
-          description="Use a full URL or a local path like /Images/logo.png. Leave empty to show the store-name fallback."
+          description="Use a full URL or a local path. You can also pick a local image for preview (stored as a temporary browser URL)."
         >
-          <TextInput
-            id="logo-url"
-            type="url"
-            value={value.logoUrl}
-            onChange={(e) => onChange({ ...value, logoUrl: e.target.value })}
-            placeholder="https://example.com/logo.png"
-            spellCheck={false}
-          />
+          <div className="space-y-2">
+            <TextInput
+              id="logo-url"
+              type="url"
+              value={value.logoUrl}
+              onChange={(e) => setLogoUrl(e.target.value)}
+              placeholder="https://example.com/logo.png"
+              spellCheck={false}
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  handleLocalLogo(e.target.files?.[0] ?? null)
+                  e.currentTarget.value = ""
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload className="h-4 w-4" />
+                Upload local image
+              </Button>
+              {value.logoUrl ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setLogoUrl("")}
+                >
+                  Remove logo
+                </Button>
+              ) : null}
+            </div>
+          </div>
         </Field>
 
         <div className="space-y-3">

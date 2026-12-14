@@ -1,4 +1,5 @@
 ﻿import type { Product, StoreTheme } from "@/types/theme"
+import { DEFAULT_SECTION_ORDER } from "@/types/theme"
 
 export const products: Product[] = [
   {
@@ -141,4 +142,5 @@ export const initialStoreTheme: StoreTheme = {
     ],
     copyrightText: "© 2026 LumaForge. All rights reserved.",
   },
+  sectionOrder: DEFAULT_SECTION_ORDER,
 }

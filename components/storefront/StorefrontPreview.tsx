@@ -1,6 +1,7 @@
-﻿import type { CSSProperties } from "react"
+﻿import type { CSSProperties, ReactNode } from "react"
 import { products as defaultProducts, initialStoreTheme } from "@/data/mockData"
-import type { Product, StoreTheme } from "@/types/theme"
+import type { Product, StorefrontSectionId, StoreTheme } from "@/types/theme"
+import { DEFAULT_SECTION_ORDER } from "@/types/theme"
 import { cn } from "@/lib/utils"
 import { getReadableTextColor } from "@/lib/color"
 import { StoreHeader } from "@/components/storefront/StoreHeader"
@@ -28,6 +29,19 @@ function resolveFontFamily(fontFamily: string): string {
   return fontFamilyMap[fontFamily] ?? fontFamily
 }
 
+function normalizeSectionOrder(order: StorefrontSectionId[] | undefined) {
+  const base = Array.isArray(order) ? order : DEFAULT_SECTION_ORDER
+  const picked: StorefrontSectionId[] = []
+  for (const id of base) {
+    if (DEFAULT_SECTION_ORDER.includes(id) && !picked.includes(id))
+      picked.push(id)
+  }
+  for (const id of DEFAULT_SECTION_ORDER) {
+    if (!picked.includes(id)) picked.push(id)
+  }
+  return picked
+}
+
 export function StorefrontPreview({
   theme = initialStoreTheme,
   products = defaultProducts,
@@ -53,6 +67,36 @@ export function StorefrontPreview({
     fontFamily: resolveFontFamily(theme.general.fontFamily),
   } as CSSProperties
 
+  const sectionOrder = normalizeSectionOrder(theme.sectionOrder)
+
+  const sections: Record<StorefrontSectionId, ReactNode> = {
+    header: (
+      <StoreHeader
+        key="header"
+        storeName={theme.general.storeName}
+        settings={theme.header}
+        isMobile={isMobile}
+      />
+    ),
+    hero: <HeroSection key="hero" settings={theme.hero} isMobile={isMobile} />,
+    featuredProducts: (
+      <FeaturedProducts
+        key="featuredProducts"
+        settings={theme.featuredProducts}
+        products={products}
+        isMobile={isMobile}
+      />
+    ),
+    footer: (
+      <StoreFooter
+        key="footer"
+        storeName={theme.general.storeName}
+        settings={theme.footer}
+        isMobile={isMobile}
+      />
+    ),
+  }
+
   return (
     <div
       id="storefront-home"
@@ -73,24 +117,7 @@ export function StorefrontPreview({
           <span className="h-1.5 w-20 rounded-full bg-neutral-200" />
         </div>
       ) : null}
-      <StoreHeader
-        storeName={theme.general.storeName}
-        settings={theme.header}
-        isMobile={isMobile}
-      />
-      <main className="min-w-0">
-        <HeroSection settings={theme.hero} isMobile={isMobile} />
-        <FeaturedProducts
-          settings={theme.featuredProducts}
-          products={products}
-          isMobile={isMobile}
-        />
-      </main>
-      <StoreFooter
-        storeName={theme.general.storeName}
-        settings={theme.footer}
-        isMobile={isMobile}
-      />
+      {sectionOrder.map((id) => sections[id])}
     </div>
   )
 }
