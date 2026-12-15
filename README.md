@@ -19,6 +19,7 @@ LumaForge is a polished storefront theme customization dashboard built with the 
 - Dynamic CSS variables for theme colors, readable contrast text, and font selection.
 - Disabled sections are removed from the preview immediately.
 - Local autosave, safe hydration, reset confirmation, and versioned storage migration.
+- Light-only interface with a fixed color scheme (no dark mode), so editor text stays readable on every device.
 
 ## Technology stack
 
@@ -74,7 +75,7 @@ components/
   editor/                    Tab navigation, reusable fields, section editors
   storefront/                Preview frame and individual storefront sections
   ui/                        Existing shadcn/ui button component
-  theme-provider.tsx         Lightweight class-based color theme initializer
+  theme-provider.tsx         Minimal wrapper component (light-only theme, no dark mode)
 
 data/
   mockData.ts                Single source for products and initial theme
