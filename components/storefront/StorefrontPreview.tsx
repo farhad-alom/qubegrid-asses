@@ -18,6 +18,7 @@ export type StorefrontPreviewProps = {
 
 const fontFamilyMap: Record<string, string> = {
   Geist: "var(--font-sans), ui-sans-serif, system-ui, sans-serif",
+  Manrope: "var(--font-sans), Manrope, ui-sans-serif, system-ui, sans-serif",
   Inter: "var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif",
   "DM Sans":
     "var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif",
@@ -60,10 +61,10 @@ export function StorefrontPreview({
     "--store-primary-contrast": getReadableTextColor(primary),
     "--store-secondary-contrast": getReadableTextColor(secondary),
     "--store-surface": "#FFFFFF",
-    "--store-surface-muted": "#F8FAFC",
-    "--store-text": "#111827",
-    "--store-muted": "#6B7280",
-    "--store-border": "#E5E7EB",
+    "--store-surface-muted": "#F8F4EF",
+    "--store-text": "#241916",
+    "--store-muted": "#5F504A",
+    "--store-border": "#E6DDD4",
     fontFamily: resolveFontFamily(theme.general.fontFamily),
   } as CSSProperties
 
@@ -102,22 +103,23 @@ export function StorefrontPreview({
       id="storefront-home"
       style={style}
       className={cn(
-        "mx-auto flex w-full min-w-0 flex-col overflow-hidden bg-[var(--store-surface)] text-[var(--store-text)] transition-[max-width,width] duration-300 ease-out",
+        "mx-auto flex w-full min-w-0 flex-col overflow-hidden bg-[var(--store-surface)] text-[var(--store-text)] transition-[max-width,width,box-shadow] duration-300 ease-out",
         isMobile
-          ? "max-w-[390px] rounded-[2rem] border border-[var(--store-border)] shadow-[0_20px_50px_-24px_rgba(0,0,0,0.28)]"
-          : "max-w-full rounded-[1.25rem] border border-[var(--store-border)] shadow-sm",
+          ? "max-w-[390px] rounded-[28px] border border-[var(--store-border)] shadow-[0_18px_50px_-24px_rgba(36,25,22,0.28)]"
+          : "max-w-full rounded-[14px] border border-[var(--store-border)] shadow-[0_1px_2px_rgba(36,25,22,0.04)]",
         className
       )}
     >
       {isMobile ? (
         <div
-          className="flex items-center justify-center border-b border-[var(--store-border)] bg-[var(--store-surface)] px-4 py-2"
+          className="flex items-center justify-center border-b border-[var(--store-border)] bg-[#FCFAF7] px-4 py-2.5"
           aria-hidden="true"
         >
-          <span className="h-1.5 w-20 rounded-full bg-neutral-200" />
+          <span className="h-1.5 w-20 rounded-full bg-[#D8CEC4]" />
         </div>
       ) : null}
       {sectionOrder.map((id) => sections[id])}
     </div>
   )
 }
+

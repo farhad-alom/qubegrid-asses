@@ -12,11 +12,14 @@ type FieldLabelProps = {
 export function FieldLabel({ htmlFor, children, hint }: FieldLabelProps) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <label htmlFor={htmlFor} className="text-sm font-medium text-foreground">
+      <label
+        htmlFor={htmlFor}
+        className="text-[13px] font-medium tracking-[0.01em] text-foreground"
+      >
         {children}
       </label>
       {hint ? (
-        <span className="text-xs text-muted-foreground">{hint}</span>
+        <span className="text-[11px] text-muted-foreground">{hint}</span>
       ) : null}
     </div>
   )
@@ -48,20 +51,22 @@ export function Field({
       </FieldLabel>
       {children}
       {description ? (
-        <p className="text-xs leading-5 text-muted-foreground">{description}</p>
+        <p className="text-[12px] leading-5 text-muted-foreground">
+          {description}
+        </p>
       ) : null}
       {error ? (
-        <p className="text-xs leading-5 text-destructive">{error}</p>
+        <p className="text-[12px] leading-5 text-destructive">{error}</p>
       ) : null}
     </div>
   )
 }
 
 export const inputClassName =
-  "flex h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50"
+  "flex h-10 w-full rounded-[8px] border border-[#DDD3CA] bg-[#FFFCFA] px-3 py-2 text-sm text-foreground shadow-none outline-none transition-[border-color,box-shadow,background-color] placeholder:text-muted-foreground/80 hover:border-[#C9B8AA] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
 
 export const textareaClassName =
-  "flex min-h-[96px] w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-6 text-foreground shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50"
+  "flex min-h-[96px] w-full rounded-[8px] border border-[#DDD3CA] bg-[#FFFCFA] px-3 py-2.5 text-sm leading-6 text-foreground shadow-none outline-none transition-[border-color,box-shadow,background-color] placeholder:text-muted-foreground/80 hover:border-[#C9B8AA] focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
 
 type TextInputProps = Omit<React.ComponentProps<"input">, "className"> & {
   className?: string
@@ -118,13 +123,13 @@ export function ToggleRow({
   onCheckedChange,
 }: ToggleRowProps) {
   return (
-    <div className="flex items-start justify-between gap-4 rounded-xl border border-border/70 bg-muted/15 px-4 py-3.5">
+    <div className="flex items-start justify-between gap-4 rounded-[10px] border border-[#DDD3CA] bg-[#FBF7F3] px-4 py-3.5">
       <div className="min-w-0">
         <label htmlFor={id} className="text-sm font-medium text-foreground">
           {label}
         </label>
         {description ? (
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+          <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
             {description}
           </p>
         ) : null}
@@ -136,13 +141,13 @@ export function ToggleRow({
         aria-checked={checked}
         onClick={() => onCheckedChange(!checked)}
         className={cn(
-          "relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-transparent transition-colors focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none",
-          checked ? "bg-primary" : "bg-input"
+          "relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:ring-3 focus-visible:ring-primary/15 focus-visible:outline-none",
+          checked ? "border-primary bg-primary" : "border-[#D8CEC4] bg-[#E7DDD3]"
         )}
       >
         <span
           className={cn(
-            "pointer-events-none inline-block size-5 rounded-full bg-background shadow-sm ring-1 ring-black/5 transition-transform",
+            "pointer-events-none inline-block size-5 rounded-full bg-white shadow-sm ring-1 ring-black/5 transition-transform",
             checked ? "translate-x-5" : "translate-x-0.5"
           )}
         />
@@ -159,12 +164,13 @@ type SectionHeadingProps = {
 export function SectionHeading({ title, description }: SectionHeadingProps) {
   return (
     <div>
-      <h3 className="text-lg font-semibold tracking-tight text-foreground">
+      <h3 className="font-display text-[1.7rem] leading-none font-semibold tracking-[-0.01em] text-foreground">
         {title}
       </h3>
-      <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">
         {description}
       </p>
     </div>
   )
 }
+

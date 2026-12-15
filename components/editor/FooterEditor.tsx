@@ -100,7 +100,7 @@ export function FooterEditor({ value, onChange }: FooterEditorProps) {
             {value.socialLinks.map((link, index) => (
               <div
                 key={link.id}
-                className="rounded-xl border border-border/70 bg-background p-3"
+                className="rounded-[10px] border border-[#DDD3CA] bg-[#FCFAF8] p-3"
               >
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -145,7 +145,7 @@ export function FooterEditor({ value, onChange }: FooterEditorProps) {
               </div>
             ))}
             {value.socialLinks.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border/80 bg-muted/20 px-4 py-6 text-center text-sm text-muted-foreground">
+              <div className="rounded-[10px] border border-dashed border-[#D8CEC4] bg-[#FAF7F3] px-4 py-6 text-center text-sm text-muted-foreground">
                 No social links yet. Add one to display it in the footer.
               </div>
             ) : null}

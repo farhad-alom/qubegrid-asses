@@ -79,6 +79,7 @@ export type UseThemeConfigReturn = {
   updateFeaturedProducts: (featuredProducts: FeaturedProductsSettings) => void
   updateFooter: (footer: FooterSettings) => void
   updateSectionOrder: (sectionOrder: StorefrontSectionId[]) => void
+  applyTheme: (next: StoreTheme) => void
   undo: () => void
   redo: () => void
   resetTheme: () => void
@@ -195,6 +196,13 @@ export function useThemeConfig(
     })
   }, [])
 
+  const applyTheme = React.useCallback(
+    (next: StoreTheme) => {
+      commit(() => normalizeTheme(next))
+    },
+    [commit]
+  )
+
   const resetTheme = React.useCallback(() => {
     setPast([])
     setFuture([])
@@ -212,6 +220,7 @@ export function useThemeConfig(
     updateFeaturedProducts,
     updateFooter,
     updateSectionOrder,
+    applyTheme,
     undo,
     redo,
     resetTheme,

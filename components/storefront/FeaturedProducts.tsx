@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import { ImageOff } from "lucide-react"
@@ -26,7 +26,7 @@ function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="group flex h-full flex-col">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[var(--store-surface-muted)] ring-1 ring-[var(--store-border)]">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[10px] bg-[var(--store-surface-muted)] ring-1 ring-[var(--store-border)]">
         {hasImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -43,27 +43,27 @@ function ProductCard({ product }: { product: Product }) {
           </div>
         )}
         {product.featured ? (
-          <span className="absolute top-3 left-3 rounded-full bg-[var(--store-surface)]/92 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-[var(--store-text)] ring-1 ring-[var(--store-border)]">
+          <span className="absolute top-3 left-3 rounded-full bg-[var(--store-surface)]/94 px-2.5 py-1 text-[10px] font-semibold tracking-[0.04em] text-[var(--store-text)] ring-1 ring-[var(--store-border)]">
             Featured
           </span>
         ) : null}
       </div>
 
       <div className="mt-3 flex flex-1 flex-col">
-        <p className="text-[11px] font-medium tracking-[0.14em] text-[var(--store-muted)] uppercase">
+        <p className="text-[10px] font-semibold tracking-[0.16em] text-[var(--store-muted)] uppercase">
           {product.category}
         </p>
-        <h3 className="mt-1.5 text-sm font-semibold tracking-tight text-[var(--store-text)]">
+        <h3 className="mt-1.5 font-display text-[1.05rem] leading-snug font-semibold tracking-[-0.01em] text-[var(--store-text)]">
           {product.name}
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-[var(--store-muted)]">
+        <p className="mt-1.5 line-clamp-2 text-[13px] leading-6 text-[var(--store-muted)]">
           {product.description}
         </p>
         <div className="mt-3 flex items-center justify-between gap-3">
           <p className="text-sm font-medium text-[var(--store-text)]">
             {formatPrice(product.price)}
           </p>
-          <span className="text-xs font-medium text-[var(--store-secondary)]">
+          <span className="text-[13px] font-medium text-[var(--store-primary)]">
             View
           </span>
         </div>
@@ -77,9 +77,7 @@ export function FeaturedProducts({
   products,
   isMobile = false,
 }: FeaturedProductsProps) {
-  if (!settings.enabled) {
-    return null
-  }
+  if (!settings.enabled) return null
 
   const productsById = new Map(products.map((product) => [product.id, product]))
   const selected = settings.selectedProductIds
@@ -91,43 +89,35 @@ export function FeaturedProducts({
   return (
     <section
       aria-labelledby="featured-products-heading"
-      className="bg-[var(--store-surface)] px-5 py-10 sm:px-6 sm:py-12"
+      className="bg-[var(--store-surface)] px-5 py-10 sm:px-6 sm:py-14"
     >
       <div className="mx-auto max-w-6xl">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.2em] text-[var(--store-secondary)] uppercase">
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-[var(--store-primary)] uppercase">
               Curated selection
             </p>
             <h2
               id="featured-products-heading"
-              className="mt-2 text-2xl font-semibold tracking-tight text-[var(--store-text)] sm:text-3xl"
+              className="mt-2 font-display text-[2rem] leading-tight font-semibold tracking-[-0.01em] text-[var(--store-text)] sm:text-[2.6rem]"
             >
               {settings.sectionHeading || "Featured products"}
             </h2>
           </div>
           <span className="hidden text-sm font-medium text-[var(--store-muted)] sm:inline">
-            {visibleProducts.length}{" "}
-            {visibleProducts.length === 1 ? "item" : "items"}
+            {visibleProducts.length} {visibleProducts.length === 1 ? "item" : "items"}
           </span>
         </div>
 
         {visibleProducts.length > 0 ? (
-          <div
-            className={cn(
-              "mt-8 grid gap-x-5 gap-y-8",
-              isMobile ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-4"
-            )}
-          >
+          <div className={cn("mt-8 grid gap-x-5 gap-y-8", isMobile ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-4")}>
             {visibleProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         ) : (
-          <div className="mt-8 rounded-2xl border border-dashed border-[var(--store-border)] bg-[var(--store-surface-muted)] px-6 py-10 text-center">
-            <p className="text-sm font-medium text-[var(--store-text)]">
-              No products selected
-            </p>
+          <div className="mt-8 rounded-[12px] border border-dashed border-[var(--store-border)] bg-[var(--store-surface-muted)] px-6 py-10 text-center">
+            <p className="text-sm font-medium text-[var(--store-text)]">No products selected</p>
             <p className="mt-2 text-sm leading-6 text-[var(--store-muted)]">
               Choose products in the editor to feature them in this section.
             </p>

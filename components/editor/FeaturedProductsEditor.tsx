@@ -139,17 +139,17 @@ export function FeaturedProductsEditor({
             </span>
           </div>
 
-          <div className="max-h-[360px] space-y-2 overflow-auto rounded-xl border border-border/70 bg-muted/10 p-2 pr-1">
+          <div className="max-h-[360px] space-y-2 overflow-auto rounded-[10px] border border-[#DDD3CA] bg-[#FCFAF8] p-2 pr-1">
             {products.map((product) => {
               const checked = selectedSet.has(product.id)
               return (
                 <label
                   key={product.id}
                   className={cn(
-                    "flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 transition-colors",
+                    "flex cursor-pointer items-start gap-3 rounded-[8px] border px-3 py-3 transition-colors",
                     checked
-                      ? "border-primary/25 bg-background shadow-xs"
-                      : "border-transparent bg-transparent hover:bg-background/70"
+                      ? "border-primary/20 bg-white shadow-[0_1px_2px_rgba(36,25,22,0.04)]"
+                      : "border-transparent bg-transparent hover:bg-white/80"
                   )}
                 >
                   <input

@@ -160,7 +160,7 @@ export function HeaderEditor({ value, onChange }: HeaderEditorProps) {
             {value.navigation.map((item, index) => (
               <div
                 key={item.id}
-                className="rounded-xl border border-border/70 bg-background p-3"
+                className="rounded-[10px] border border-[#DDD3CA] bg-[#FCFAF8] p-3"
               >
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -201,7 +201,7 @@ export function HeaderEditor({ value, onChange }: HeaderEditorProps) {
               </div>
             ))}
             {value.navigation.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border/80 bg-muted/20 px-4 py-6 text-center text-sm text-muted-foreground">
+              <div className="rounded-[10px] border border-dashed border-[#D8CEC4] bg-[#FAF7F3] px-4 py-6 text-center text-sm text-muted-foreground">
                 No navigation links yet. Add a link to show it in the header.
               </div>
             ) : null}

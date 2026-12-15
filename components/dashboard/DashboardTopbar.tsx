@@ -1,63 +1,65 @@
-﻿import { Bell, ChevronDown, RotateCcw, Save } from "lucide-react"
+﻿import { Redo2, RotateCcw, Undo2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/dashboard/Logo"
+import { cn } from "@/lib/utils"
 
-export function DashboardTopbar() {
+type DashboardTopbarProps = {
+  canUndo: boolean
+  canRedo: boolean
+  statusMessage: string | null
+  onUndo: () => void
+  onRedo: () => void
+  onReset: () => void
+  onPublish: () => void
+}
+
+export function DashboardTopbar({
+  canUndo,
+  canRedo,
+  statusMessage,
+  onUndo,
+  onRedo,
+  onReset,
+  onPublish,
+}: DashboardTopbarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1680px] items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-4">
-          <Logo />
-          <div className="hidden h-6 w-px bg-border/80 lg:block" />
-          <div className="hidden items-center gap-2 lg:flex">
-            <span className="text-sm text-muted-foreground">Workspace</span>
-            <span className="text-sm text-muted-foreground/60">/</span>
-            <span className="text-sm font-medium text-foreground">
-              LumaForge Storefront
-            </span>
+    <header className="sticky top-0 z-30 border-b border-[#DDD3CA] bg-[#FAF8F5]/92 backdrop-blur-md">
+      <div className="mx-auto flex h-[68px] max-w-[1680px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="flex items-center gap-3">
+            <Logo />
+            <span className="hidden text-sm text-[#6B5E58] sm:inline">Theme Studio</span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <p className="mr-2 hidden text-xs text-muted-foreground xl:block">
-            Design your store. Customize your experience.
-          </p>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden text-muted-foreground sm:inline-flex"
-            aria-label="Notifications"
-            type="button"
-          >
-            <Bell className="h-4 w-4" />
+          <div className="mr-1 hidden items-center gap-2 md:flex">
+            <span className={cn("h-2 w-2 rounded-full", statusMessage ? "bg-[#6A8F5E]" : "bg-[#9A8F86]")} />
+            <span className="text-[13px] text-[#5F504A]" aria-live="polite">
+              {statusMessage ?? "Autosaved · Ready to publish"}
+            </span>
+          </div>
+
+          <div className="hidden items-center gap-1 sm:flex">
+            <Button variant="ghost" size="icon-sm" aria-label="Undo" onClick={onUndo} disabled={!canUndo} className="text-[#5F504A]">
+              <Undo2 className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="icon-sm" aria-label="Redo" onClick={onRedo} disabled={!canRedo} className="text-[#5F504A]">
+              <Redo2 className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <Button variant="outline" size="sm" onClick={onReset} className="hidden sm:inline-flex border-[#DDD3CA] bg-white/70 text-foreground">
+            <RotateCcw className="h-4 w-4" />
+            Reset theme
           </Button>
-          <Button
-            variant="outline"
-            className="hidden sm:inline-flex"
-            type="button"
-          >
-            <RotateCcw className="h-4 w-4" data-icon="inline-start" />
-            Reset
+
+          <Button size="sm" onClick={onPublish} className="px-4">
+            Publish theme
           </Button>
-          <Button
-            className="bg-neutral-900 text-white hover:bg-neutral-800"
-            type="button"
-          >
-            <Save className="h-4 w-4" data-icon="inline-start" />
-            Save changes
-          </Button>
-          <button
-            type="button"
-            className="ml-1 flex items-center gap-2 rounded-full border border-border/70 bg-background p-1 pr-2.5 text-left transition-colors hover:bg-muted/40"
-            aria-label="Open account menu"
-          >
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900 text-[10px] font-semibold text-white">
-              A
-            </div>
-            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-          </button>
         </div>
       </div>
     </header>
   )
 }
+
